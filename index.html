@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر الجودة - شرح مرئي وصوتي وكيفية الرسم</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.6;
+      padding: 14px;
+    }
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .header {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 14px 18px;
+      text-align: center;
+      margin-bottom: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .header .summary {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .header .status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #34d399;
+      margin-top: 4px;
+    }
+    .scene-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .canvas-box {
+      background: #0b1120;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 8px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 400px;
+    }
+    .guide-box {
+      background: #064e3b;
+      color: #a7f3d0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      text-align: right;
+    }
+    .sub-box {
+      background: #172554;
+      color: #fde047;
+      font-size: 0.94rem;
+      padding: 9px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      text-align: right;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .step-counter {
+      margin-right: auto;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 id="titleLbl"></h1>
+      <div class="summary" id="descLbl"></div>
+      <div class="status" id="statusLbl">جاهز لعرض الشرح المرئي والصوتي.</div>
+    </div>
+
+    <div class="scene-tabs" id="sceneTabs"></div>
+
+    <div class="canvas-box">
+      <canvas id="sceneCanvas" width="1020" height="400"></canvas>
+    </div>
+
+    <div class="guide-box" id="guideLbl"></div>
+    <div class="sub-box" id="subLbl"></div>
+
+    <div class="controls">
+      <button class="btn" style="background:#334155;" onclick="prevScene()">⏮ السابق</button>
+      <button class="btn" id="playBtn" style="background:#0284c7;" onclick="togglePlay()">⏸ إيقاف مؤقت</button>
+      <button class="btn" style="background:#475569;" onclick="replayScene()">🔄 إعادة العرض</button>
+      <button class="btn" id="modeBtn" style="background:#0d9488;" onclick="toggleViewMode()">✏️ صوت كيفية الرسم</button>
+      <button class="btn" id="voiceBtn" style="background:#7c3aed;" onclick="toggleVoice()">🔊 الصوت: مفعل</button>
+      <button class="btn" style="background:#d97706;" onclick="testAudio()">🔔 اختبار السماعة</button>
+      <button class="btn" style="background:#10b981;" onclick="nextScene()">التالي ⏭</button>
+      <span class="step-counter" id="stepLbl">1 / 6</span>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        id: "gantt",
+        title: "1. مخطط غانت (GANTT) - تخطيط المهام والزمن",
+        summary: "التعريف: جدول بصري يوضح المهام ومدتها الزمنية. الهدف: معرفة موعد بدء كل مرحلة وانتهائها، ومتابعة التزام المصنع بالجدول الزمني.",
+        voiceText: "الجزء الأول: مخطط غانت. هو أداة تخطيط بصرية تعرض مراحل العمل ومدة كل مرحلة داخل المصنع، مثل طلب العميل، وورشة الهيكل، وورشة الطلاء، والتجميع النهائي، ومراقبة الجودة. يساعدك هذا المخطط على رؤية سير العمل ومعرفة ما إذا كان هناك تأخير أم أن الإنتاج يسير وفق الموعد المحدد.",
+        drawGuide: "كيفية رسم مخطط غانت: 1) ارسم جدولاً بمحور عمودي على اليسار يضم أسماء المراحل والمهام، ومحور أفقي في الأعلى يمثل الزمن بالأيام أو الأسابيع. 2) أمام كل مهمة، ارسم شريطاً أفقياً يبدأ من يوم الانطلاق وينتهي عند نهاية مدتها. 3) رتّب الأشرطة حسب تسلسل التنفيذ أو التداخل لتوضيح مدة كل خطوة بوضوح."
+      },
+      {
+        id: "pert",
+        title: "2. طريقة بيرت (PERT) - شبكة الأنشطة والمسار الحرج",
+        summary: "التعريف: شبكة تربط بين الأنشطة وتوضح تسلسلها ومدتها. الهدف: تحديد المسار الحرج الذي لا يحتمل أي تأخير.",
+        voiceText: "الجزء الثاني: طريقة بيرت. توضح هذه الطريقة ارتباط المراحل ببعضها وتُبرز المسار الحرج باللون الأحمر. أي تأخير ولو ليوم واحد في مرحلة تقع على المسار الحرج يؤدي إلى تأخر تسليم المشروع بالكامل، بينما تملك المراحل الأخرى هامشاً زمنياً أوسع.",
+        drawGuide: "كيفية رسم شبكة بيرت: 1) ارسم دوائر أو مربعات تمثل المراحل أو المحطات مثل البداية والورشات والتسليم. 2) صل بينها بأسهم توضح اتجاه التتابع واكتب فوق كل سهم المدة الزمنية. 3) اجمع مدد كل مسار من البداية إلى النهاية، ثم لوّن أطول مسار زمنياً باللون الأحمر لأنه يمثل المسار الحرج."
+      },
+      {
+        id: "ishikawa",
+        title: "3. مخطط إيشيكاوا (5M) - تحليل أسباب العيوب",
+        summary: "التعريف: مخطط يشبه هيكل السمكة لتصنيف الأسباب المحتملة للمشكلة. الهدف: حصر الأسباب في خمس فئات رئيسية دون إغفال أي جانب.",
+        voiceText: "الجزء الثالث: مخطط إيشيكاوا أو نموذج الخمس ميمات. عند ظهور عيب في منتج أو قطعة، نصنف الأسباب المحتملة في خمس فئات: المادة الأولية، والمعدات والآلات، والأيدي العاملة، ومحيط العمل، وطريقة العمل أو الإجراء المتبع.",
+        drawGuide: "كيفية رسم مخطط إيشيكاوا: 1) ارسم خطاً أفقياً طويلاً من اليسار إلى اليمين ليمثل العمود الفقري، وضع في رأسه على اليمين شكل العيب أو المشكلة. 2) ارسم فروعاً مائلة متصلة بالخط الأفقي للفئات الخمس: المادة الأولية، المعدات، الأيدي العاملة، المحيط، والطريقة. 3) أخرج فروعاً صغيرة من كل فئة تضم الأسباب الفرعية المحتملة."
+      },
+      {
+        id: "pareto",
+        title: "4. مخطط باريتو (PARETO) - قاعدة 80 / 20 وترتيب الأولويات",
+        summary: "التعريف: رسم يرتب العيوب تنازلياً مع النسبة التراكمية. الهدف: التركيز على الأسباب الأكثر تأثيراً التي تسبب أغلب المشاكل.",
+        voiceText: "الجزء الرابع: مخطط باريتو أو قاعدة ثمانين إلى عشرين. يوضح هذا المخطط أن نسبة محدودة من الأسباب الرئيسية هي المسؤولة عن الغالبية العظمى من المشاكل والعيوب. لذلك نبدأ بمعالجة المشكلات ذات النسبة الأعلى أولاً لتحقيق أسرع تحسن.",
+        drawGuide: "كيفية رسم مخطط باريتو: 1) رتّب أنواع العيوب أو الأسباب تنازلياً من الأكبر إلى الأصغر وليس ترتيباً عشوائياً. 2) ارسم أعمدة رأسية لكل سبب بحسب نسبته أو تكراره. 3) احسب النسبة التراكمية وارسم خطها المنحني مع خط أفقي عند 80% لتحديد الأسباب ذات الأولوية القصوى."
+      },
+      {
+        id: "five_why",
+        title: "5. تقنية اللماذاات الخمس (5 WHY) - الوصول إلى الجذر الحقيقي",
+        summary: "التعريف: طرح سؤال لماذا بشكل متسلسل عدة مرات. الهدف: الوصول إلى السبب الجذري للمشكلة لا الاكتفاء بمعالجة العرض الظاهري.",
+        voiceText: "الجزء الخامس: تقنية اللماذاات الخمس. عندما يقع خلل، نسأل لماذا خطوة بخطوة حتى نصل إلى السبب الجذري الحقيقي. فإذا عالجنا السبب الجذري، لن يتكرر الخلل مرة أخرى بإذن الله، بخلاف الاكتفاء بإصلاح أثره الظاهري فقط.",
+        drawGuide: "كيفية رسم سلسلة 5 لماذا: 1) اكتب المشكلة أو العرض الظاهري في الإطار الأول. 2) ارسم سهماً أو صندوقاً تالياً يطرح سؤال لماذا ويجيب عنه بناءً على الإجابة السابقة. 3) كرر التسلسل من أعلى إلى أسفل حتى تصل إلى السبب الجذري ثم ميّزه بلون واضح."
+      },
+      {
+        id: "pdca",
+        title: "6. عجلة ديمنغ (PDCA) - التحسين المستمر للجودة",
+        summary: "التعريف: دورة مستمرة من أربع خطوات: خطط، نفّذ، تحقق، تصرّف. الهدف: تطوير العمليات باستمرار وتعميم الحلول الناجحة.",
+        voiceText: "الجزء السادس: عجلة ديمنغ أو دورة بي دي سي إيه. تعتمد على التحسين المستمر عبر أربع خطوات: التخطيط ووضع الحل، ثم التنفيذ التجريبي، ثم التحقق ومراقبة النتائج، ثم التصرف بتعميم الحل الناجح وتوحيد الإجراء، ثم إعادة الدورة للارتقاء بالجودة.",
+        drawGuide: "كيفية رسم عجلة PDCA: 1) ارسم دائرة مقسمة إلى أربعة أرباع متساوية أو أربعة أسهم متصلة في حلقة مغلقة. 2) سمِّ الأرباع بالترتيب: خطط (Plan)، نفّذ (Do)، تحقق (Check)، تصرّف (Act). 3) ضع في المنتصف عنوان التحسين المستمر لتوضيح أن الدورة لا تتوقف عند مرحلة واحدة."
+      }
+    ];
+
+    let currentScene = 0;
+    let progress = 0.0;
+    let playing = true;
+    let voiceEnabled = true;
+    let viewMode = "explain";
+
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getActiveSpokenText(scene) {
+      return viewMode === "draw_guide" ? scene.drawGuide : scene.voiceText;
+    }
+
+    function stopAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakArabic(text) {
+      stopAudio();
+      if (!voiceEnabled) {
+        document.getElementById("statusLbl").textContent = "🔇 الصوت متوقف حالياً.";
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("statusLbl").textContent = "ℹ️ المتصفح لا يدعم القراءة الصوتية المباشرة.";
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.98;
+      utter.onstart = () => {
+        document.getElementById("statusLbl").textContent = "🔊 يتم تشغيل الشرح الصوتي على السماعة.";
+      };
+      utter.onend = () => {
+        document.getElementById("statusLbl").textContent = "✅ اكتمل تشغيل الشرح الصوتي.";
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function testAudio() {
+      speakArabic("اختبار الصوت في سماعة الرأس. إذا سمعت هذه العبارة فالصوت يعمل بنجاح.");
+    }
+
+    function toggleViewMode() {
+      const btn = document.getElementById("modeBtn");
+      if (viewMode === "explain") {
+        viewMode = "draw_guide";
+        btn.textContent = "📘 صوت الشرح العام";
+        btn.style.background = "#2563eb";
+      } else {
+        viewMode = "explain";
+        btn.textContent = "✏️ صوت كيفية الرسم";
+        btn.style.background = "#0d9488";
+      }
+      speakArabic(getActiveSpokenText(SCENES[currentScene]));
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById("voiceBtn");
+      if (voiceEnabled) {
+        btn.textContent = "🔊 الصوت: مفعل";
+        btn.style.background = "#7c3aed";
+        speakArabic(getActiveSpokenText(SCENES[currentScene]));
+      } else {
+        btn.textContent = "🔇 الصوت: متوقف";
+        btn.style.background = "#475569";
+        stopAudio();
+        document.getElementById("statusLbl").textContent = "🔇 الصوت متوقف حالياً.";
+      }
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("sceneTabs");
+      container.innerHTML = "";
+      SCENES.forEach((sc, idx) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (idx === currentScene ? " active" : "");
+        b.textContent = sc.title.split(" - ")[0];
+        b.onclick = () => loadScene(idx);
+        container.appendChild(b);
+      });
+    }
+
+    function loadScene(idx) {
+      currentScene = (idx + SCENES.length) % SCENES.length;
+      progress = 0.0;
+      playing = true;
+      const playBtn = document.getElementById("playBtn");
+      playBtn.textContent = "⏸ إيقاف مؤقت";
+      playBtn.style.background = "#0284c7";
+
+      const sc = SCENES[currentScene];
+      document.getElementById("titleLbl").textContent = sc.title;
+      document.getElementById("descLbl").textContent = sc.summary;
+      document.getElementById("guideLbl").textContent = "✏️ " + sc.drawGuide;
+      document.getElementById("subLbl").textContent = "🎙️ الشرح التفصيلي: " + sc.voiceText;
+      document.getElementById("stepLbl").textContent = `${currentScene + 1} / ${SCENES.length}`;
+      renderTabs();
+      speakArabic(getActiveSpokenText(sc));
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      const playBtn = document.getElementById("playBtn");
+      if (playing) {
+        playBtn.textContent = "⏸ إيقاف مؤقت";
+        playBtn.style.background = "#0284c7";
+      } else {
+        playBtn.textContent = "▶ متابعة";
+        playBtn.style.background = "#f59e0b";
+      }
+    }
+
+    function replayScene() {
+      progress = 0.0;
+      playing = true;
+      const playBtn = document.getElementById("playBtn");
+      playBtn.textContent = "⏸ إيقاف مؤقت";
+      playBtn.style.background = "#0284c7";
+      speakArabic(getActiveSpokenText(SCENES[currentScene]));
+    }
+
+    function nextScene() {
+      loadScene(currentScene + 1);
+    }
+
+    function prevScene() {
+      loadScene(currentScene - 1);
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 10;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGantt(p) {
+      for (let i = 1; i <= 8; i++) {
+        const x = 275 + (i - 1) * 87;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, 34);
+        ctx.lineTo(x, 355);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 13px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(`اليوم ${i}`, x + 43, 22);
+      }
+
+      const tasks = [
+        ["1. طلب العميل", 0, 1, "#38bdf8", "استلام المواصفات وجدولتها"],
+        ["2. ورشة الهيكل", 1, 2, "#818cf8", "لحام الألواح وتشكيل الهيكل"],
+        ["3. ورشة الطلاء", 3, 2, "#f472b6", "الطلاء الأساسي والوقائي"],
+        ["4. التجميع النهائي", 5, 2, "#34d399", "تركيب المحرك واللوحة والتعليق"],
+        ["5. مراقبة الجودة", 7, 1, "#fbbf24", "الفحص والاختبار قبل التسليم"]
+      ];
+
+      tasks.forEach(([name, start, dur, color, note], idx) => {
+        const y = 60 + idx * 57;
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 14px Tahoma, Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(name, 260, y + 20);
+
+        const taskP = Math.max(0.0, Math.min(1.0, (p - idx * 0.14) / 0.35));
+        if (taskP > 0) {
+          const x1 = 275 + start * 87 + 4;
+          const w = (dur * 87 - 8) * taskP;
+          ctx.fillStyle = color;
+          ctx.fillRect(x1, y, w, 30);
+
+          if (taskP > 0.75) {
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "bold 12px Tahoma, Arial";
+            ctx.textAlign = "left";
+            ctx.fillText(`${dur} يوم - ${note}`, x1 + w + 10, y + 19);
+          }
+        }
+      });
+    }
+
+    function drawPert(p) {
+      const nodes = {
+        A: [125, 190, ["البداية", "(0 يوم)"], true],
+        B: [375, 95, ["ورشة الهيكل", "(3 أيام)"], true],
+        C: [375, 285, ["تجهيز القطع", "(2 يوم)"], false],
+        D: [640, 95, ["ورشة الطلاء", "(4 أيام)"], true],
+        E: [640, 285, ["الإمداد", "(2 يوم)"], false],
+        F: [880, 190, ["التسليم", "المجموع: 9 أيام"], true]
+      };
+      const edges = [
+        ["A", "B", "3 أيام", true],
+        ["A", "C", "2 يوم", false],
+        ["B", "D", "4 أيام", true],
+        ["C", "E", "2 يوم", false],
+        ["D", "F", "2 أيام", true],
+        ["E", "F", "1 يوم", false]
+      ];
+
+      edges.forEach(([u, v, label, crit], idx) => {
+        const ep = Math.max(0.0, Math.min(1.0, (p - idx * 0.1) / 0.3));
+        if (ep > 0) {
+          const [x1, y1] = nodes[u];
+          const [x2, y2] = nodes[v];
+          const cx = x1 + (x2 - x1) * ep;
+          const cy = y1 + (y2 - y1) * ep;
+          const col = crit ? "#ef4444" : "#475569";
+          drawArrow(x1, y1, cx, cy, col, crit ? 4 : 2);
+          if (ep > 0.7) {
+            ctx.fillStyle = col;
+            ctx.font = "bold 13px Tahoma, Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 12);
+          }
+        }
+      });
+
+      Object.values(nodes).forEach(([x, y, lines, crit]) => {
+        const col = crit ? "#ef4444" : "#334155";
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(lines[0], x, y - 4);
+        ctx.fillText(lines[1], x, y + 14);
+      });
+
+      if (p > 0.65) {
+        ctx.fillStyle = "#fca5a5";
+        ctx.font = "bold 13px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("المسار الحرج: البداية -> ورشة الهيكل -> ورشة الطلاء -> التسليم (9 أيام دون أي تأخير)", 510, 368);
+      }
+    }
+
+    function drawIshikawa(p) {
+      const spineX = 125 + 670 * Math.min(1.0, p * 2.5);
+      drawArrow(125, 195, spineX, 195, "#38bdf8", 5);
+
+      if (p > 0.35) {
+        ctx.fillStyle = "#ef4444";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(795, 148);
+        ctx.lineTo(960, 195);
+        ctx.lineTo(795, 242);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("عيب في", 855, 190);
+        ctx.fillText("المنتج", 855, 208);
+      }
+
+      const branches = [
+        [260, 195, 180, 62, "1. المادة الأولية", "جودة الخامات", "#f59e0b"],
+        [460, 195, 380, 62, "2. المعدات", "ضبط الآلات والروبوتات", "#10b981"],
+        [660, 195, 580, 62, "3. الأيدي العاملة", "التدريب والدقة", "#818cf8"],
+        [320, 195, 240, 328, "4. المحيط", "الحرارة والنظافة", "#f472b6"],
+        [560, 195, 480, 328, "5. الطريقة", "الإجراء والتعليمات", "#38bdf8"]
+      ];
+
+      branches.forEach(([x1, y1, x2, y2, title, cause, col], idx) => {
+        const bp = Math.max(0.0, Math.min(1.0, (p - 0.25 - idx * 0.12) / 0.25));
+        if (bp > 0) {
+          const cx = x1 + (x2 - x1) * bp;
+          const cy = y1 + (y2 - y1) * bp;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(cx, cy);
+          ctx.stroke();
+
+          if (bp > 0.7) {
+            const offset = y2 < 195 ? -14 : 18;
+            ctx.fillStyle = col;
+            ctx.font = "bold 13px Tahoma, Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(title, x2, y2 + offset);
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "12px Tahoma, Arial";
+            ctx.fillText(`- ${cause}`, (x1 + x2) / 2 - 55, (y1 + y2) / 2);
+          }
+        }
+      });
+    }
+
+    function drawPareto(p) {
+      const data = [
+        ["خدوش الطلاء", 45, 45],
+        ["ضعف اللحام", 35, 80],
+        ["ضجيج المحرك", 10, 90],
+        ["نقص مسمار", 6, 96],
+        ["أسباب أخرى", 4, 100]
+      ];
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(120, 50);
+      ctx.lineTo(120, 320);
+      ctx.lineTo(905, 320);
+      ctx.stroke();
+
+      const pts = [];
+      data.forEach(([label, val, cum], i) => {
+        const x = 170 + i * 145;
+        const barH = (val / 50.0) * 225 * Math.min(1.0, p * 1.6);
+        ctx.fillStyle = cum <= 80 ? "#ef4444" : "#3b82f6";
+        ctx.fillRect(x, 320 - barH, 78, barH);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 12px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x + 39, 342);
+
+        if (p > 0.5) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 13px Tahoma, Arial";
+          ctx.fillText(`${val}%`, x + 39, 320 - barH - 10);
+        }
+
+        const cy = 320 - (cum / 100.0) * 235;
+        pts.push([x + 39, cy]);
+      });
+
+      if (p > 0.65) {
+        const y80 = 320 - 0.8 * 235;
+        ctx.save();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, y80);
+        ctx.lineTo(905, y80);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 13px Tahoma, Arial";
+        ctx.textAlign = "left";
+        ctx.fillText("80%", 915, y80 + 4);
+
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach(([px, py], idx) => {
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        pts.forEach(([px, py]) => {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    }
+
+    function draw5Why(p) {
+      const steps = [
+        ["1. لماذا لم تعمل السيارة؟", "لأن البطارية فارغة من الشحن."],
+        ["2. لماذا فرغت البطارية؟", "لأن المولد الكهربائي لم يشحنها."],
+        ["3. لماذا لم يشحن المولد؟", "لأن حزام المولد مقطوع."],
+        ["4. لماذا انقطع الحزام؟", "لأن الحزام لم يُستبدل في موعده المحدد."],
+        ["5. لماذا لم يُستبدل في موعده؟ (السبب الجذري)", "لأن جدول الصيانة الوقائية لم يُتَّبع بدقة."]
+      ];
+
+      steps.forEach(([q, ans], i) => {
+        const sp = Math.max(0.0, Math.min(1.0, (p - i * 0.16) / 0.25));
+        if (sp > 0) {
+          const y = 22 + i * 70;
+          const bg = i === 4 ? "#7f1d1d" : "#1e293b";
+          const border = i === 4 ? "#ef4444" : "#38bdf8";
+
+          ctx.fillStyle = bg;
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 2;
+          ctx.fillRect(105, y, 810, 52);
+          ctx.strokeRect(105, y, 810, 52);
+
+          ctx.fillStyle = border;
+          ctx.font = "bold 13px Tahoma, Arial";
+          ctx.textAlign = "right";
+          ctx.fillText(q, 895, y + 20);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "13px Tahoma, Arial";
+          ctx.fillText(ans, 895, y + 41);
+        }
+      });
+    }
+
+    function drawPdca(p) {
+      const cx = 510;
+      const cy = 195;
+      const r = 130;
+      const quads = [
+        [-Math.PI / 2, 0, "#3b82f6", ["P - خطط", "(تحديد الهدف والخطة)"], 380, 125],
+        [0, Math.PI / 2, "#10b981", ["D - نفّذ", "(تطبيق الخطة عملياً)"], 640, 125],
+        [Math.PI / 2, Math.PI, "#f59e0b", ["C - تحقق", "(قياس ومراجعة النتائج)"], 640, 265],
+        [Math.PI, Math.PI * 1.5, "#ef4444", ["A - تصرّف", "(تعميم الحل وتصحيح المسار)"], 380, 265]
+      ];
+
+      quads.forEach(([startAng, endAng, col, lines, tx, ty], idx) => {
+        if (p > idx * 0.2) {
+          ctx.fillStyle = col;
+          ctx.strokeStyle = "#0b1120";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, startAng, endAng);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 13px Tahoma, Arial";
+          ctx.textAlign = "center";
+          ctx.fillText(lines[0], tx, ty - 6);
+          ctx.fillText(lines[1], tx, ty + 14);
+        }
+      });
+
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 13px Tahoma, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("تحسين", cx, cy - 4);
+      ctx.fillText("مستمر", cx, cy + 15);
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const id = SCENES[currentScene].id;
+      if (id === "gantt") drawGantt(progress);
+      else if (id === "pert") drawPert(progress);
+      else if (id === "ishikawa") drawIshikawa(progress);
+      else if (id === "pareto") drawPareto(progress);
+      else if (id === "five_why") draw5Why(progress);
+      else if (id === "pdca") drawPdca(progress);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 394, canvas.width, 6);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(0, 394, canvas.width * progress, 6);
+    }
+
+    function animate() {
+      if (playing) {
+        progress = Math.min(1.0, progress + 0.008);
+      }
+      drawScene();
+      requestAnimationFrame(animate);
+    }
+
+    loadScene(0);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
